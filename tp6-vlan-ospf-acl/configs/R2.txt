@@ -1,0 +1,66 @@
+! R2 - Routeur 2911 (Cisco IOS 15.1) - site distant
+! Configuration condensee (lignes vides retirees). Secrets masques.
+version 15.1
+service password-encryption
+hostname R2
+enable secret 5 <MASQUE>
+!
+ip cef
+no ipv6 cef
+username junior secret 5 <MASQUE>
+ip ssh version 2
+no ip domain-lookup
+ip domain-name lab.home.arpa
+spanning-tree mode pvst
+!
+interface GigabitEthernet0/0
+ description VERS-R1
+ ip address 10.0.0.2 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ description SITE-DISTANT
+ ip address 172.16.0.1 255.255.255.0
+ ip access-group VERS-SERVEUR out
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 2.2.2.2
+ log-adjacency-changes
+ passive-interface GigabitEthernet0/1
+ network 10.0.0.0 0.0.0.3 area 0
+ network 172.16.0.0 0.0.0.255 area 0
+!
+ip classless
+ip flow-export version 9
+!
+ip access-list extended VERS-SERVEUR
+ permit tcp 192.168.0.0 0.0.255.255 host 172.16.0.10 eq www
+ permit udp 192.168.0.0 0.0.255.255 host 172.16.0.10 eq domain
+ permit icmp 192.168.0.0 0.0.255.255 host 172.16.0.10 echo
+ deny ip any any
+access-list 11 permit 192.168.30.0 0.0.0.255
+access-list 11 permit host 10.0.0.1
+!
+banner motd ^C Acces reserve au personnel autorise ^C
+!
+line con 0
+line aux 0
+line vty 0 4
+ access-class 11 in
+ exec-timeout 5 0
+ login local
+ transport input ssh
+end
