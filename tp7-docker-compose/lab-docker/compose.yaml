@@ -1,0 +1,27 @@
+services:
+  app:
+    build: ./app
+    image: lab/backend:1.0
+    restart: unless-stopped
+    networks: [backend]
+
+  proxy:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      # Certificat signe par la CA interne du TP5 (la cle privee reste sur l'hote)
+      - /etc/ssl/certs/www.lab.home.arpa.crt:/etc/nginx/certs/server.crt:ro
+      - /etc/ssl/private/www.lab.home.arpa.key:/etc/nginx/certs/server.key:ro
+    networks: [frontend, backend]
+
+networks:
+  frontend:
+  backend:
+    internal: true

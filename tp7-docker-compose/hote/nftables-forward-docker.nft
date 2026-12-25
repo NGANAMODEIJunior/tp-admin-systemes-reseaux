@@ -1,0 +1,11 @@
+# Extrait de /etc/nftables.conf (TP4), chaine "forward" de "table inet filter".
+# A placer avant la regle de log finale "FWD-DROP".
+# $WAN = enp0s3, $MGMT = enp0s8, $LAN = enp0s9
+
+        # Docker : sorties des conteneurs vers Internet
+        iifname "docker0" oifname $WAN accept
+        iifname "br-*" oifname $WAN accept
+
+        # Docker : ports publies, uniquement depuis le LAN et la gestion
+        iifname { $LAN, $MGMT } oifname "docker0" ct status dnat accept
+        iifname { $LAN, $MGMT } oifname "br-*" ct status dnat accept
